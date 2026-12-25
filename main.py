@@ -1,6 +1,7 @@
 import csv
 import random
 import sys
+import time 
  
 import matplotlib.pyplot as plt
  
@@ -57,3 +58,88 @@ def quickselect_rekursif(arr, low, high, k, pivot_acak):
             quickselect_rekursif(arr, p + 1, high, k, pivot_acak)
         elif p > k - 1:
             quickselect_rekursif(arr, low, p - 1, k, pivot_acak)
+
+
+def minta_angka(pesan, maksimum):
+    while True:
+        jawab = input(f"{pesan} (1-{maksimum}): ")
+        if jawab.isdecimal() and 1 <= int(jawab) <= maksimum:
+            return int(jawab)
+        print("input tidak valid")
+
+
+def ukur_waktu(data, k, metode, pivot_acak):
+    arr = data.copy()
+    mulai = time.perf_counter()
+    if metode == "iteratif":
+        quickselect_iteratif(arr, k, pivot_acak)
+    else:
+        quickselect_rekursif(arr, 0, len(arr) - 1, k, pivot_acak)
+    selesai = time.perf_counter()
+    return (selesai - mulai) * 1000, arr[:k]
+
+def cari_top_k(data):
+    print("1. iteratif\n2. rekursif")
+    if minta_angka("pilih metode", 2) == 1 :
+        metode = "iteratif"
+    else:
+        metode = "rekursif"
+    n = minta_angka("input size", len (data))
+    k = minta_angka("Top-K", min(n, 100))
+
+    waktu, hasil = ukur_waktu(data[:n], k, metode, True)
+
+    hasil.sort(reverse = True)
+    for nilai, nomor in hasil:
+        print(f"booking #{nomor} : {nilai:,.2f}")
+    print(f"waktu {metode}: {waktu:.4f} ms")
+
+def bandingkan (data, worst):
+    if worst: 
+        maksimum = 2000
+    else:
+        len(data)
+    jumlah = minta_angka("mau uji berapa ukuran", 10)
+    ukuran = []
+    for i in range(jumlah):
+        ukuran.append(minta_angka(f"Ukuran ke-{i + 1}", maksimum))
+    ukuran.sort()
+
+    waktu_iteratif = []
+    waktu_rekursif = []
+    ulang = 10
+
+    print(f"\n{'n':>8} | {'Iteratif (ms)':>14} | {'Rekursif (ms)':>14}")
+    print("-" * 42)
+    for n in ukuran :
+        random.seed(42)
+        sampel = random.sample(data, n)
+        k = min(10, n)
+        if worst :
+            sampel.sort(reverse=True)
+            k = 1
+
+        total_iteratif = 0
+        total_rekursif = 0 
+        for i in range(ulang):
+            random.seed(i)
+            total_iteratif += ukur_waktu(sampel, k, "iteratif", not worst)[0]
+            random.seed(i)
+            total_rekursif += ukur_waktu(sampel, k, "rekursif", not worst)[0]
+
+        waktu_iteratif.append(total_iteratif / ulang)
+        waktu_rekursif.append(total_rekursif / ulang)
+        print(f"{n:>8} | {waktu_iteratif[-1]:>14.4f} | {waktu_rekursif[-1]:>14.4f}")
+
+    if worst:
+        judul = "worst case"
+    else:
+        judul = "average case"
+    plt.plot(ukuran, waktu_iteratif, marker="o", label="Iteratif")
+    plt.plot(ukuran, waktu_rekursif, marker="x", label="Rekursif")
+    plt.title(judul)
+    plt.xlabel("Input size (n)")
+    plt.ylabel("Waktu (ms)")
+    plt.legend()
+    plt.grid()
+    plt.show()
