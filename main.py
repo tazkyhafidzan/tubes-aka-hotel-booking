@@ -1,4 +1,5 @@
 import csv
+import os
 import random
 import sys
 import time 
@@ -60,12 +61,13 @@ def quickselect_rekursif(arr, low, high, k, pivot_acak):
             quickselect_rekursif(arr, low, p - 1, k, pivot_acak)
 
 
+# ========== 3. FITUR ==========
 def minta_angka(pesan, maksimum):
     while True:
         jawab = input(f"{pesan} (1-{maksimum}): ")
         if jawab.isdecimal() and 1 <= int(jawab) <= maksimum:
             return int(jawab)
-        print("input tidak valid")
+        print("Input tidak valid")
 
 
 def ukur_waktu(data, k, metode, pivot_acak):
@@ -80,26 +82,26 @@ def ukur_waktu(data, k, metode, pivot_acak):
 
 def cari_top_k(data):
     print("1. iteratif\n2. rekursif")
-    if minta_angka("pilih metode", 2) == 1 :
+    if minta_angka("Pilih metode", 2) == 1 :
         metode = "iteratif"
     else:
         metode = "rekursif"
-    n = minta_angka("input size", len (data))
+    n = minta_angka("Input size", len (data))
     k = minta_angka("Top-K", min(n, 100))
 
     waktu, hasil = ukur_waktu(data[:n], k, metode, True)
 
     hasil.sort(reverse = True)
     for nilai, nomor in hasil:
-        print(f"booking #{nomor} : {nilai:,.2f}")
-    print(f"waktu {metode}: {waktu:.4f} ms")
+        print(f"Booking #{nomor} : {nilai:,.2f}")
+    print(f"Waktu {metode}: {waktu:.4f} ms")
 
 def bandingkan (data, worst):
     if worst: 
         maksimum = 2000
     else:
-        len(data)
-    jumlah = minta_angka("mau uji berapa ukuran", 10)
+        maksimum = len(data)
+    jumlah = minta_angka("Mau uji berapa ukuran", 10)
     ukuran = []
     for i in range(jumlah):
         ukuran.append(minta_angka(f"Ukuran ke-{i + 1}", maksimum))
@@ -131,15 +133,50 @@ def bandingkan (data, worst):
         waktu_rekursif.append(total_rekursif / ulang)
         print(f"{n:>8} | {waktu_iteratif[-1]:>14.4f} | {waktu_rekursif[-1]:>14.4f}")
 
+    folder_proyek = os.path.dirname(os.path.abspath(__file__))
+    
     if worst:
-        judul = "worst case"
+        judul = "Worst Case"
+        nama_file = os.path.join(folder_proyek, "worst_case.png")
     else:
-        judul = "average case"
+        judul = "Average Case"
+        nama_file = os.path.join(folder_proyek, "average_case.png")
+
     plt.plot(ukuran, waktu_iteratif, marker="o", label="Iteratif")
     plt.plot(ukuran, waktu_rekursif, marker="x", label="Rekursif")
     plt.title(judul)
     plt.xlabel("Input size (n)")
     plt.ylabel("Waktu (ms)")
     plt.legend()
+
+    plt.savefig(nama_file, dpi=300, bbox_inches="tight")
+    print(f"Grafik tersimpan di: {nama_file}")
+
     plt.grid()
     plt.show()
+
+
+# ========== 4. MENU ==========
+def main():
+    data = baca_data()
+    while True:
+        print("\n=== HOTEL TOP-K BOOKING ===")
+        print("1. Cari Top-K booking")
+        print("2. Bandingkan (average case)")
+        print("3. Bandingkan (worst case)")
+        print("0. Keluar")
+        pilihan = input("Pilih: ")
+
+        if pilihan == "1":
+            cari_top_k(data)
+        elif pilihan == "2":
+            bandingkan(data, False)
+        elif pilihan == "3":
+            bandingkan(data, True)
+        elif pilihan == "0":
+            break
+        else:
+            print("Pilihan tidak tersedia.")
+
+if __name__ == "__main__":
+    main()
